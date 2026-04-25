@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Crème Aurelle</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold:       #C9A84C;
+    --gold-light: #e8d08a;
+    --brown:      #6B4F3A;
+    --brown-dark: #3D2B1F;
+    --cream:      #FAF7F2;
+    --beige:      #F0EAE0;
+    --white:      #FFFFFF;
+    --text-dark:  #2C1F14;
+    --text-mid:   #6B5744;
+    --text-light: #9E8B7B;
+    --sidebar-w:  260px;
+
+    --status-diproses-bg: #FFF8E7; --status-diproses-c: #B8860B;
+    --status-dikirim-bg:  #E8F4FD; --status-dikirim-c:  #1A6FA8;
+    --status-diterima-bg: #E8F7EE; --status-diterima-c: #1A7A3C;
+    --status-selesai-bg:  #F0EBF8; --status-selesai-c:  #6A3FAB;
+    --status-dibatalkan-bg:#FEF0F0;--status-dibatalkan-c:#C0392B;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Jost', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* ── LOGIN SCREEN ── */
+  #login-screen {
+    position: fixed; inset: 0;
+    background: var(--brown-dark);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 999;
+  }
+  .login-box {
+    background: var(--cream);
+    border-radius: 16px;
+    padding: 3rem 2.5rem;
+    width: 360px;
+    text-align: center;
+    box-shadow: 0 30px 80px rgba(0,0,0,.4);
+  }
+  .login-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    color: var(--brown-dark);
+    letter-spacing: .1em;
+    margin-bottom: .3rem;
+  }
+  .login-sub { font-size: .78rem; color: var(--text-light); letter-spacing: .15em; text-transform: uppercase; margin-bottom: 2rem; }
+  .login-box input {
+    width: 100%; padding: 12px 14px;
+    border: 1.5px solid var(--beige);
+    border-radius: 8px;
+    font-family: 'Jost', sans-serif; font-size: .9rem;
+    background: var(--white); color: var(--text-dark);
+    margin-bottom: .9rem; outline: none;
+    transition: border-color .2s;
+  }
+  .login-box input:focus { border-color: var(--gold); }
+  .login-btn {
+    width: 100%; padding: 13px;
+    background: var(--brown-dark); color: var(--cream);
+    border: none; border-radius: 8px;
+    font-family: 'Jost', sans-serif; font-size: .88rem;
+    letter-spacing: .12em; text-transform: uppercase;
+    cursor: pointer; transition: .2s;
+  }
+  .login-btn:hover { background: var(--gold); }
+  .login-error { color: #c0392b; font-size: .8rem; margin-top: .8rem; display: none; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: var(--brown-dark);
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0;
+    z-index: 10;
+  }
+  .sidebar-brand {
+    padding: 2rem 1.5rem 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .sidebar-brand .brand-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem; color: var(--cream);
+    letter-spacing: .08em;
+  }
+  .sidebar-brand .brand-tag {
+    font-size: .68rem; letter-spacing: .18em; text-transform: uppercase;
+    color: var(--gold); margin-top: .2rem;
+  }
+  .sidebar-nav { padding: 1.2rem 0; flex: 1; }
+  .nav-item {
+    display: flex; align-items: center; gap: .85rem;
+    padding: .85rem 1.5rem;
+    color: rgba(255,255,255,.55);
+    font-size: .85rem; letter-spacing: .05em;
+    cursor: pointer; transition: .2s;
+    border-left: 3px solid transparent;
+  }
+  .nav-item:hover { color: var(--cream); background: rgba(255,255,255,.05); }
+  .nav-item.active { color: var(--gold); border-left-color: var(--gold); background: rgba(201,168,76,.1); }
+  .nav-item .ico { font-size: 1rem; width: 20px; text-align: center; }
+  .sidebar-footer {
+    padding: 1.2rem 1.5rem;
+    border-top: 1px solid rgba(255,255,255,.08);
+    font-size: .75rem; color: rgba(255,255,255,.3);
+  }
+  .logout-btn {
+    display: flex; align-items: center; gap: .6rem;
+    color: rgba(255,255,255,.45); font-size: .82rem;
+    cursor: pointer; margin-top: .5rem;
+    transition: .2s; background: none; border: none;
+    font-family: 'Jost', sans-serif; padding: 0;
+  }
+  .logout-btn:hover { color: #e05; }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    padding: 2.5rem 2.5rem 4rem;
+    min-height: 100vh;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 2.5rem;
+  }
+  .page-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem; color: var(--brown-dark);
+    font-style: italic;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 1rem; }
+  .order-count-badge {
+    background: var(--gold); color: var(--white);
+    border-radius: 20px; padding: 5px 14px;
+    font-size: .78rem; font-weight: 500;
+  }
+
+  /* ── STATS CARDS ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1.2rem;
+    margin-bottom: 2.5rem;
+  }
+  .stat-card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 1.4rem 1.5rem;
+    box-shadow: 0 2px 12px rgba(61,43,31,.07);
+    border-top: 3px solid transparent;
+    transition: transform .2s;
+  }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card.gold   { border-color: var(--gold); }
+  .stat-card.blue   { border-color: #1A6FA8; }
+  .stat-card.green  { border-color: #1A7A3C; }
+  .stat-card.purple { border-color: #6A3FAB; }
+  .stat-label { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-light); margin-bottom: .4rem; }
+  .stat-value { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--brown-dark); line-height: 1; }
+  .stat-sub   { font-size: .75rem; color: var(--text-light); margin-top: .3rem; }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    display: flex; gap: .6rem; flex-wrap: wrap;
+    margin-bottom: 1.5rem; align-items: center;
+  }
+  .filter-btn {
+    padding: 7px 18px; border-radius: 20px;
+    border: 1.5px solid var(--beige);
+    background: var(--white); color: var(--text-mid);
+    font-family: 'Jost', sans-serif; font-size: .8rem;
+    cursor: pointer; transition: .2s; letter-spacing: .05em;
+  }
+  .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .filter-btn.active { background: var(--brown-dark); border-color: var(--brown-dark); color: var(--cream); }
+  .search-box {
+    margin-left: auto;
+    display: flex; align-items: center; gap: .5rem;
+    background: var(--white); border: 1.5px solid var(--beige);
+    border-radius: 20px; padding: 7px 14px;
+  }
+  .search-box input {
+    border: none; outline: none; background: none;
+    font-family: 'Jost', sans-serif; font-size: .82rem;
+    color: var(--text-dark); width: 200px;
+  }
+
+  /* ── ORDER CARDS ── */
+  .orders-list { display: flex; flex-direction: column; gap: 1rem; }
+
+  .order-card {
+    background: var(--white);
+    border-radius: 14px;
+    box-shadow: 0 2px 12px rgba(61,43,31,.06);
+    overflow: hidden;
+    transition: box-shadow .2s;
+    animation: fadeIn .3s ease;
+  }
+  .order-card:hover { box-shadow: 0 6px 24px rgba(61,43,31,.12); }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+  .order-card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 1.4rem; background: var(--beige);
+    flex-wrap: wrap; gap: .5rem;
+    border-bottom: 1px solid rgba(0,0,0,.05);
+  }
+  .order-id-info { display: flex; flex-direction: column; gap: .15rem; }
+  .order-id { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--text-light); }
+  .order-customer { font-weight: 500; font-size: .92rem; color: var(--brown-dark); }
+  .order-meta { font-size: .76rem; color: var(--text-light); }
+
+  .order-card-body {
+    display: grid; grid-template-columns: 1fr auto;
+    gap: 1rem; padding: 1.1rem 1.4rem; align-items: start;
+  }
+  .order-items-list { display: flex; flex-direction: column; gap: .35rem; }
+  .order-item-row {
+    display: flex; gap: .5rem; align-items: center;
+    font-size: .83rem; color: var(--text-mid);
+  }
+  .order-item-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); flex-shrink:0; margin-top:1px; }
+  .order-item-name { flex: 1; }
+  .order-item-qty  { color: var(--text-light); font-size: .76rem; }
+  .order-item-price{ font-weight: 500; color: var(--brown-dark); white-space: nowrap; }
+
+  .order-card-right { text-align: right; }
+  .order-total { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--brown-dark); }
+  .order-pay   { font-size: .74rem; color: var(--text-light); margin-top: .2rem; }
+  .order-addr  { font-size: .74rem; color: var(--text-light); margin-top: .5rem; line-height: 1.5; max-width: 180px; }
+
+  .order-card-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .85rem 1.4rem;
+    border-top: 1px solid var(--beige);
+    background: #fdfcfa;
+    flex-wrap: wrap; gap: .8rem;
+  }
+  .order-note { font-size: .78rem; color: var(--text-light); font-style: italic; }
+
+  /* ── STATUS BADGE & SELECTOR ── */
+  .status-badge {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: 5px 12px; border-radius: 20px;
+    font-size: .74rem; font-weight: 500; letter-spacing: .06em;
+  }
+  .status-badge .dot { width:7px; height:7px; border-radius:50%; }
+
+  .status-Diproses   { background: var(--status-diproses-bg); color: var(--status-diproses-c); }
+  .status-Diproses .dot { background: var(--status-diproses-c); }
+  .status-Dikirim    { background: var(--status-dikirim-bg);  color: var(--status-dikirim-c); }
+  .status-Dikirim .dot { background: var(--status-dikirim-c); }
+  .status-Diterima   { background: var(--status-diterima-bg); color: var(--status-diterima-c); }
+  .status-Diterima .dot { background: var(--status-diterima-c); }
+  .status-Selesai    { background: var(--status-selesai-bg);  color: var(--status-selesai-c); }
+  .status-Selesai .dot { background: var(--status-selesai-c); }
+  .status-Dibatalkan { background: var(--status-dibatalkan-bg);color: var(--status-dibatalkan-c); }
+  .status-Dibatalkan .dot { background: var(--status-dibatalkan-c); }
+
+  .status-select {
+    border: 1.5px solid var(--beige);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-family: 'Jost', sans-serif; font-size: .8rem;
+    color: var(--text-dark); background: var(--white);
+    cursor: pointer; outline: none;
+    transition: border-color .2s;
+  }
+  .status-select:focus { border-color: var(--gold); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center; padding: 5rem 2rem;
+    color: var(--text-light);
+  }
+  .empty-state .big-ico { font-size: 4rem; margin-bottom: 1rem; opacity: .4; }
+  .empty-state h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--brown); margin-bottom: .5rem; }
+
+  /* ── TOAST ── */
+  #admin-toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--brown-dark); color: var(--cream);
+    padding: .9rem 1.5rem; border-radius: 10px;
+    font-size: .85rem; box-shadow: 0 10px 30px rgba(0,0,0,.2);
+    transform: translateY(20px); opacity: 0;
+    transition: .3s; pointer-events: none; z-index: 999;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  #admin-toast.show { transform: none; opacity: 1; }
+
+  /* ── SECTION PANELS ── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── DETAIL MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(30,18,10,.5);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 1.5rem;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--cream);
+    border-radius: 16px;
+    max-width: 520px; width: 100%;
+    padding: 2rem;
+    box-shadow: 0 30px 80px rgba(0,0,0,.3);
+    animation: fadeIn .25s ease;
+    max-height: 90vh; overflow-y: auto;
+  }
+  .modal-box h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem; color: var(--brown-dark); margin-bottom: 1.2rem;
+  }
+  .modal-row {
+    display: flex; gap: .5rem; justify-content: space-between;
+    padding: .6rem 0; border-bottom: 1px solid var(--beige);
+    font-size: .85rem;
+  }
+  .modal-row:last-child { border-bottom: none; }
+  .modal-row .lbl { color: var(--text-light); }
+  .modal-row .val { color: var(--brown-dark); font-weight: 500; text-align: right; max-width: 60%; }
+  .modal-close {
+    display: block; width: 100%; margin-top: 1.5rem;
+    padding: 12px; background: var(--brown-dark); color: var(--cream);
+    border: none; border-radius: 8px; cursor: pointer;
+    font-family: 'Jost', sans-serif; font-size: .85rem; letter-spacing: .1em;
+  }
+  .modal-close:hover { background: var(--gold); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .sidebar { width: 220px; }
+    .main { margin-left: 220px; padding: 1.5rem; }
+    .order-card-body { grid-template-columns: 1fr; }
+    .order-card-right { text-align: left; }
+    .order-addr { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════ LOGIN SCREEN ════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">Crème Aurelle</div>
+    <div class="login-sub">Admin Panel</div>
+    <input type="text"     id="adm-user" placeholder="Username" autocomplete="off">
+    <input type="password" id="adm-pass" placeholder="Password" onkeydown="if(event.key==='Enter')doAdminLogin()">
+    <button class="login-btn" onclick="doAdminLogin()">Masuk</button>
+    <div class="login-error" id="login-err">Username atau password salah.</div>
+  </div>
+</div>
+
+<!-- ════ SIDEBAR ════ -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-name">Crème Aurelle</div>
+    <div class="brand-tag">Admin Panel</div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item active" onclick="switchPanel('orders')" id="nav-orders">
+      <span class="ico">📋</span> Pesanan Masuk
+    </div>
+    <div class="nav-item" onclick="switchPanel('stats')" id="nav-stats">
+      <span class="ico">📊</span> Statistik
+    </div>
+  </nav>
+  <div class="sidebar-footer">
+    <div>Crème Aurelle &copy; 2025</div>
+    <button class="logout-btn" onclick="adminLogout()">⬅ Keluar</button>
+  </div>
+</div>
+
+<!-- ════ MAIN ════ -->
+<div class="main">
+
+  <!-- ORDERS PANEL -->
+  <div class="panel active" id="panel-orders">
+    <div class="topbar">
+      <div class="page-title">Pesanan Masuk</div>
+      <div class="topbar-right">
+        <span class="order-count-badge" id="total-badge">0 Pesanan</span>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-card gold">
+        <div class="stat-label">Diproses</div>
+        <div class="stat-value" id="cnt-diproses">0</div>
+        <div class="stat-sub">Menunggu tindakan</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Dikirim</div>
+        <div class="stat-value" id="cnt-dikirim">0</div>
+        <div class="stat-sub">Dalam perjalanan</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Diterima</div>
+        <div class="stat-value" id="cnt-diterima">0</div>
+        <div class="stat-sub">Sampai ke pembeli</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-label">Selesai</div>
+        <div class="stat-value" id="cnt-selesai">0</div>
+        <div class="stat-sub">Transaksi selesai</div>
+      </div>
+    </div>
+
+    <!-- Filter + search -->
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="setFilter('Semua',this)">Semua</button>
+      <button class="filter-btn" onclick="setFilter('Diproses',this)">⏳ Diproses</button>
+      <button class="filter-btn" onclick="setFilter('Dikirim',this)">🚚 Dikirim</button>
+      <button class="filter-btn" onclick="setFilter('Diterima',this)">📦 Diterima</button>
+      <button class="filter-btn" onclick="setFilter('Selesai',this)">✅ Selesai</button>
+      <button class="filter-btn" onclick="setFilter('Dibatalkan',this)">❌ Dibatalkan</button>
+      <div class="search-box">
+        🔍 <input type="text" id="search-inp" placeholder="Cari nama / ID..." oninput="renderOrders()">
+      </div>
+    </div>
+
+    <div class="orders-list" id="orders-list"></div>
+  </div>
+
+  <!-- STATS PANEL -->
+  <div class="panel" id="panel-stats">
+    <div class="topbar">
+      <div class="page-title">Statistik</div>
+    </div>
+    <div class="stats-row" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <div class="stat-card gold">
+        <div class="stat-label">Total Pesanan</div>
+        <div class="stat-value" id="st-total">0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Total Pendapatan</div>
+        <div class="stat-value" id="st-revenue" style="font-size:1.5rem">Rp 0</div>
+        <div class="stat-sub">dari semua pesanan</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="stat-label">Pelanggan Unik</div>
+        <div class="stat-value" id="st-customers">0</div>
+      </div>
+    </div>
+    <div style="background:var(--white);border-radius:14px;padding:1.5rem;box-shadow:0 2px 12px rgba(61,43,31,.06)">
+      <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.2rem;color:var(--brown-dark);margin-bottom:1.2rem">Produk Terlaris</h3>
+      <div id="top-products"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ DETAIL MODAL ════ -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal-box">
+    <h3>Detail Pesanan</h3>
+    <div id="detail-content"></div>
+    <button class="modal-close" onclick="closeDetail()">Tutup</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="admin-toast"></div>
+
+<script>
+/* ── ADMIN CREDENTIALS ── */
+var ADMIN_USER = 'admin';
+var ADMIN_PASS = 'admin12';
+
+var adminLoggedIn = sessionStorage.getItem('ca_admin') === '1';
+var curFilter = 'Semua';
+var payLabel  = { tf:'Transfer Bank', qr:'QRIS', co:'COD' };
+
+/* ── INIT ── */
+window.onload = function() {
+  if (adminLoggedIn) showDashboard();
+};
+
+/* ── LOGIN ── */
+function doAdminLogin() {
+  var u = document.getElementById('adm-user').value.trim();
+  var p = document.getElementById('adm-pass').value;
+  if (u === ADMIN_USER && p === ADMIN_PASS) {
+    sessionStorage.setItem('ca_admin', '1');
+    adminLoggedIn = true;
+    document.getElementById('login-screen').style.opacity = '0';
+    setTimeout(function() {
+      document.getElementById('login-screen').style.display = 'none';
+      showDashboard();
+    }, 300);
+  } else {
+    document.getElementById('login-err').style.display = 'block';
+    document.getElementById('adm-pass').value = '';
+  }
+}
+
+function adminLogout() {
+  sessionStorage.removeItem('ca_admin');
+  location.reload();
+}
+
+/* ── SHOW DASHBOARD ── */
+function showDashboard() {
+  document.getElementById('login-screen').style.display = 'none';
+  renderOrders();
+  renderStats();
+}
+
+/* ── LOAD ORDERS FROM localStorage ── */
+function getOrders() {
+  return JSON.parse(localStorage.getItem('ca_orders') || '[]');
+}
+function saveOrdersAdmin(orders) {
+  localStorage.setItem('ca_orders', JSON.stringify(orders));
+}
+
+/* ── COUNT STATS ── */
+function updateCounts() {
+  var orders = getOrders();
+  var cnt = { Diproses:0, Dikirim:0, Diterima:0, Selesai:0, Dibatalkan:0 };
+  orders.forEach(function(o){ if(cnt[o.status] !== undefined) cnt[o.status]++; });
+  document.getElementById('cnt-diproses').textContent = cnt.Diproses;
+  document.getElementById('cnt-dikirim').textContent  = cnt.Dikirim;
+  document.getElementById('cnt-diterima').textContent = cnt.Diterima;
+  document.getElementById('cnt-selesai').textContent  = cnt.Selesai;
+  document.getElementById('total-badge').textContent  = orders.length + ' Pesanan';
+}
+
+/* ── SET FILTER ── */
+function setFilter(f, btn) {
+  curFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  renderOrders();
+}
+
+/* ── RENDER ORDERS ── */
+function renderOrders() {
+  var orders = getOrders();
+  var q = document.getElementById('search-inp').value.trim().toLowerCase();
+  updateCounts();
+
+  var filtered = orders.filter(function(o) {
+    var matchFilter = curFilter === 'Semua' || o.status === curFilter;
+    var matchSearch = !q ||
+      o.id.toLowerCase().includes(q) ||
+      (o.name  && o.name.toLowerCase().includes(q)) ||
+      (o.email && o.email.toLowerCase().includes(q)) ||
+      (o.phone && o.phone.includes(q));
+    return matchFilter && matchSearch;
+  });
+
+  var el = document.getElementById('orders-list');
+
+  if (!filtered.length) {
+    el.innerHTML =
+      '<div class="empty-state">' +
+        '<div class="big-ico">📭</div>' +
+        '<h3>Tidak ada pesanan</h3>' +
+        '<p style="font-size:.85rem">' + (curFilter==='Semua' ? 'Belum ada pesanan masuk.' : 'Tidak ada pesanan dengan status ini.') + '</p>' +
+      '</div>';
+    return;
+  }
+
+  el.innerHTML = filtered.map(function(o) {
+    var itemsHtml = o.items.map(function(it) {
+      return '<div class="order-item-row">' +
+        '<span class="order-item-dot"></span>' +
+        '<span class="order-item-name">' + it.name + '</span>' +
+        '<span class="order-item-qty">x' + it.qty + '</span>' +
+        '<span class="order-item-price">Rp ' + (it.price * it.qty).toLocaleString('id') + '</span>' +
+      '</div>';
+    }).join('');
+
+    var statusClass = 'status-' + o.status;
+    var statusDot   = '<span class="dot"></span>';
+
+    return '<div class="order-card">' +
+      '<div class="order-card-head">' +
+        '<div class="order-id-info">' +
+          '<div class="order-id">#' + o.id + '</div>' +
+          '<div class="order-customer">' + o.name + ' <span style="font-weight:300;color:var(--text-light)">— ' + o.phone + '</span></div>' +
+          '<div class="order-meta">📅 ' + o.date + '</div>' +
+        '</div>' +
+        '<span class="status-badge ' + statusClass + '">' + statusDot + o.status + '</span>' +
+      '</div>' +
+      '<div class="order-card-body">' +
+        '<div class="order-items-list">' + itemsHtml + '</div>' +
+        '<div class="order-card-right">' +
+          '<div class="order-total">Rp ' + o.total.toLocaleString('id') + '</div>' +
+          '<div class="order-pay">💳 ' + (payLabel[o.pay] || o.pay) + '</div>' +
+          '<div class="order-addr">📍 ' + o.address + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="order-card-foot">' +
+        '<div class="order-note">' + (o.note ? '📝 ' + o.note : '<span style="opacity:.4">Tidak ada catatan</span>') + '</div>' +
+        '<div style="display:flex;align-items:center;gap:.8rem">' +
+          '<button onclick="openDetail(\'' + o.id + '\')" style="background:none;border:1px solid var(--beige);border-radius:20px;padding:6px 14px;font-size:.76rem;cursor:pointer;font-family:\'Jost\',sans-serif;color:var(--text-mid);transition:.2s" onmouseover="this.style.borderColor=\'var(--gold)\'" onmouseout="this.style.borderColor=\'var(--beige)\'">Detail</button>' +
+          '<select class="status-select" onchange="updateStatus(\'' + o.id + '\',this.value)">' +
+            ['Diproses','Dikirim','Diterima','Selesai','Dibatalkan'].map(function(s) {
+              return '<option value="' + s + '"' + (o.status===s?' selected':'') + '>' + s + '</option>';
+            }).join('') +
+          '</select>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+}
+
+/* ── UPDATE STATUS ── */
+function updateStatus(orderId, newStatus) {
+  var orders = getOrders();
+  var idx = orders.findIndex(function(o){ return o.id === orderId; });
+  if (idx === -1) return;
+  orders[idx].status = newStatus;
+  saveOrdersAdmin(orders);
+  renderOrders();
+  showAdminToast('✅ Status pesanan #' + orderId.slice(-6) + ' → ' + newStatus);
+}
+
+/* ── DETAIL MODAL ── */
+function openDetail(orderId) {
+  var orders = getOrders();
+  var o = orders.find(function(x){ return x.id === orderId; });
+  if (!o) return;
+
+  var itemsHtml = o.items.map(function(it) {
+    return '<div class="modal-row">' +
+      '<span class="lbl">' + it.name + ' x' + it.qty + '</span>' +
+      '<span class="val">Rp ' + (it.price * it.qty).toLocaleString('id') + '</span>' +
+    '</div>';
+  }).join('');
+
+  document.getElementById('detail-content').innerHTML =
+    '<div class="modal-row"><span class="lbl">Order ID</span><span class="val">' + o.id + '</span></div>' +
+    '<div class="modal-row"><span class="lbl">Tanggal</span><span class="val">' + o.date + '</span></div>' +
+    '<div class="modal-row"><span class="lbl">Nama</span><span class="val">' + o.name + '</span></div>' +
+    '<div class="modal-row"><span class="lbl">WhatsApp</span><span class="val">' + o.phone + '</span></div>' +
+    '<div class="modal-row"><span class="lbl">Email</span><span class="val">' + o.email + '</span></div>' +
+    '<div class="modal-row"><span class="lbl">Alamat</span><span class="val">' + o.address + '</span></div>' +
+    '<div style="margin:.8rem 0 .3rem;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-light)">Item Pesanan</div>' +
+    itemsHtml +
+    '<div class="modal-row"><span class="lbl">Subtotal</span><span class="val">Rp ' + o.subtotal.toLocaleString('id') + '</span></div>' +
+    '<div class="modal-row"><span class="lbl">Ongkir</span><span class="val">' + (o.ongkir === 0 ? 'Gratis' : 'Rp ' + o.ongkir.toLocaleString('id')) + '</span></div>' +
+    '<div class="modal-row"><span class="lbl" style="font-weight:600;color:var(--brown-dark)">Total</span><span class="val" style="font-family:\'Cormorant Garamond\',serif;font-size:1.2rem">Rp ' + o.total.toLocaleString('id') + '</span></div>' +
+    '<div class="modal-row"><span class="lbl">Pembayaran</span><span class="val">' + (payLabel[o.pay] || o.pay) + '</span></div>' +
+    '<div class="modal-row"><span class="lbl">Catatan</span><span class="val">' + (o.note || '-') + '</span></div>' +
+    '<div class="modal-row"><span class="lbl">Status</span><span class="val"><span class="status-badge status-' + o.status + '"><span class="dot"></span>' + o.status + '</span></span></div>';
+
+  document.getElementById('detail-modal').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detail-modal').classList.remove('open');
+}
+
+/* ── STATS PANEL ── */
+function renderStats() {
+  var orders = getOrders();
+  var revenue = orders.reduce(function(s,o){ return s + (o.total||0); }, 0);
+  var customers = new Set(orders.map(function(o){ return o.email; })).size;
+
+  document.getElementById('st-total').textContent     = orders.length;
+  document.getElementById('st-revenue').textContent   = 'Rp ' + revenue.toLocaleString('id');
+  document.getElementById('st-customers').textContent = customers;
+
+  // Top products
+  var tally = {};
+  orders.forEach(function(o) {
+    o.items.forEach(function(it) {
+      tally[it.name] = (tally[it.name]||0) + it.qty;
+    });
+  });
+  var sorted = Object.keys(tally).sort(function(a,b){ return tally[b]-tally[a]; }).slice(0,5);
+  var maxVal  = sorted.length ? tally[sorted[0]] : 1;
+  var html = sorted.length
+    ? sorted.map(function(name, i) {
+        var pct = Math.round((tally[name]/maxVal)*100);
+        return '<div style="margin-bottom:1rem">' +
+          '<div style="display:flex;justify-content:space-between;font-size:.84rem;color:var(--text-mid);margin-bottom:.4rem">' +
+            '<span>' + (i+1) + '. ' + name + '</span>' +
+            '<span style="color:var(--brown-dark);font-weight:500">' + tally[name] + ' terjual</span>' +
+          '</div>' +
+          '<div style="background:var(--beige);border-radius:4px;height:8px;overflow:hidden">' +
+            '<div style="height:100%;width:' + pct + '%;background:var(--gold);border-radius:4px;transition:.6s"></div>' +
+          '</div>' +
+        '</div>';
+      }).join('')
+    : '<p style="color:var(--text-light);font-size:.85rem">Belum ada data penjualan.</p>';
+  document.getElementById('top-products').innerHTML = html;
+}
+
+/* ── SWITCH PANEL ── */
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+  document.getElementById('panel-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+  if (name === 'stats') renderStats();
+  if (name === 'orders') renderOrders();
+}
+
+/* ── TOAST ── */
+function showAdminToast(msg) {
+  var t = document.getElementById('admin-toast');
+  t.innerHTML = msg;
+  t.classList.add('show');
+  setTimeout(function(){ t.classList.remove('show'); }, 3000);
+}
+
+/* ── LIVE REFRESH (cek setiap 10 detik) ── */
+setInterval(function() {
+  if (adminLoggedIn) { renderOrders(); renderStats(); }
+}, 10000);
+</script>
+</body>
+</html>
